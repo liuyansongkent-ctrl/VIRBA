@@ -63,6 +63,23 @@
             <div>Yansong Liu<small data-zh="西交利物浦大学">Xi’an Jiaotong-Liverpool University</small></div>
             <div>Yuan Liu<small data-zh="香港中文大学">The Chinese University of Hong Kong</small></div>
           </div>
+          <div class="highlights">
+            <a href="#results" data-highlight="0" aria-describedby="gainNote">
+              <strong>+11.3<small data-zh="个百分点"><abbr title="percentage points">pp</abbr></small></strong>
+              <span data-zh="不流利语音">Disfluent speech</span>
+            </a>
+            <a href="#results" data-highlight="3" aria-describedby="gainNote">
+              <strong>+9.0<small data-zh="个百分点"><abbr title="percentage points">pp</abbr></small></strong>
+              <span data-zh="真人录音">Human recordings</span>
+            </a>
+            <a href="#results" data-highlight="1">
+              <strong>96.2<small>/100</small></strong>
+              <span data-zh="语义一致性">Semantic consistency</span>
+            </a>
+            <p id="gainNote" data-zh="前两项是长度控制胜率的提升，均以 <span>Qwen2-Audio</span> 上的单视角强化学习为基线。">
+              Qwen2-Audio · Gains in <span>length-controlled win rate</span> over single-view RL.
+            </p>
+          </div>
         </div>
         <figure class="art">
           <svg
@@ -176,7 +193,7 @@
               >Table 15 · p. 16 ↗</a
             >
           </div>
-          <details id="answers">
+          <details id="answers" open>
             <summary data-zh="三个模型如何回答 Disfluent 版本？">
               How did the three models answer the Disfluent prompt?
             </summary>

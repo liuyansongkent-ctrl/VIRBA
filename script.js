@@ -109,13 +109,13 @@ function results() {
   }
   $("#finding").innerHTML = tr(info, infoCn);
 }
-all("[data-metric]").forEach(
-  (el, i) =>
-    (el.onclick = () => {
-      current = i;
-      results();
-    }),
-);
+// The hero links and the chart buttons use the same metric IDs and results.
+all("[data-metric], [data-highlight]").forEach((el) => {
+  el.addEventListener("click", () => {
+    current = Number(el.dataset.metric ?? el.dataset.highlight);
+    results();
+  });
+});
 results();
 const takes = all(".take");
 const pairButton = $("#playBoth");
