@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fafaf7" />
+    <title>VIRBA · Enhancing Speech Large Language Models through Reinforced Behavior Alignment</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="up" viewBox="0 0 20 20">
+        <path
+          d="M4 16 16 4M5 4h11v11"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+      </symbol>
+    </svg>
+    <header class="wrap" id="top">
+      <a href="#top" class="brand" aria-label="VIRBA"
+        ><svg viewBox="0 0 42 36" aria-hidden="true">
+          <path
+            d="M3 16v4M9 10v16M15 4v28M21 11v14M27 7v22M33 13v10M39 16v4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="4.5"
+            stroke-linecap="round"
+          /></svg
+        >VIRBA</a
+      >
+      <nav>
+        <a href="#example" data-zh="试听">Listen</a><a href="#method" data-zh="核心贡献">Contributions</a
+        ><a href="#results" data-zh="实验结果">Results</a><a href="#evidence" data-zh="消融">Ablations</a
+        ><a href="#paper" data-zh="论文资料">Resources</a>
+      </nav>
+      <div class="tools">
+        <button id="language" aria-label="切换到中文版">中文</button
+        ><a class="pill ink" data-pdf="1" rel="noopener" target="_blank"
+          ><span data-zh="阅读论文">Read paper</span
+          ><svg class="arrow" aria-hidden="true"><use href="#up" /></svg
+        ></a>
+      </div>
+    </header>
+    <main>
+      <section class="wrap hero">
+        <div>
+          <div class="tag">
+            <span>NeurIPS 2026</span
+            ><span data-zh="语音大模型 · 强化学习">Speech LMs &nbsp; / &nbsp; RL alignment</span>
+          </div>
+          <h1 data-zh="说法变了，<br><em>意图没变。</em>">Different voices.<br /><em>Same intent.</em></h1>
+          <p
+            class="intro"
+            data-zh="多说一个“嗯”，答案就该变吗？VIRBA 帮助语音大模型在口音、停顿和背景噪声发生变化时，更稳定地遵循同一条指令。"
+          >
+            Should an “um” change the answer? VIRBA helps speech language models follow the same request
+            across accents, hesitations and background noise.
+          </p>
+          <div class="by">
+            <div>Yansong Liu<small data-zh="西交利物浦大学">Xi’an Jiaotong-Liverpool University</small></div>
+            <div>Yuan Liu<small data-zh="香港中文大学">The Chinese University of Hong Kong</small></div>
+          </div>
+        </div>
+        <figure class="art">
+          <svg
+            id="art"
+            role="img"
+            aria-label="Concept illustration of four different speech patterns converging on one meaning"
+            viewBox="0 0 660 412"
+            xmlns="http://www.w3.org/2000/svg"
+          ></svg>
+          <figcaption class="legend">
+            <span data-zh="四种语音">Four speech views</span><i></i><span data-zh="同一意图">One intent</span>
+          </figcaption>
+        </figure>
+      </section>
+      <nav class="wrap indexLinks" aria-label="VIRBA">
+        <span class="tech" data-zh="核心贡献">Core contributions</span>
+        <a href="#groups"><i>01</i><span data-zh="多视角语义分组">Multi-view semantic groups</span></a>
+        <a href="#rewards"><i>02</i><span data-zh="四项互补奖励">Four complementary rewards</span></a>
+        <a href="#ca-grpo"><i>03</i><span data-zh="跨语音组相对策略优化">Cross-Acoustic GRPO</span></a>
+      </nav>
+      <section id="example" aria-labelledby="listenTitle">
+        <div class="wrap">
+          <div class="sectionMeta">
+            <h2 class="key" id="listenTitle" data-n="01" data-zh="同一请求，两种说法">
+              One request, two deliveries
+            </h2>
+            <button type="button" id="playBoth" aria-pressed="false">Play both</button>
+          </div>
+          <div id="takes">
+            <article class="reading">
+              <h3 data-zh="Clear · 流利语音">Clear</h3>
+              <blockquote lang="en" id="clearText">
+                “Can you give an ethical solution to data privacy, but keep it practical?”
+              </blockquote>
+              <div class="take" data-duration="4.2900">
+                <button class="play" type="button" aria-label="Play Clear">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="playMark" d="M7 3.7v16.6L21 12Z" />
+                    <path class="pauseMark" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+                  </svg>
+                </button>
+                <label class="scrub"
+                  ><svg viewBox="0 0 348 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                      d="M1.5 18.5v3.0M4.5 18.7v2.7M7.5 18.3v3.4M10.5 14.1v11.8M13.5 8.6v22.9M16.5 7.4v25.3M19.5 7.3v25.3M22.5 7.6v24.9M25.5 9.1v21.8M28.5 11.5v17.0M31.5 15.4v9.3M34.5 9.1v21.8M37.5 3.2v33.6M40.5 1.9v36.2M43.5 7.8v24.3M46.5 12.4v15.2M49.5 7.3v25.3M52.5 10.1v19.7M55.5 11.4v17.2M58.5 12.8v14.4M61.5 17.7v4.6M64.5 18.1v3.8M67.5 11.9v16.1M70.5 4.7v30.6M73.5 8.2v23.6M76.5 16.2v7.7M79.5 16.8v6.5M82.5 8.2v23.5M85.5 11.4v17.2M88.5 17.1v5.8M91.5 13.2v13.7M94.5 9.0v21.9M97.5 9.1v21.7M100.5 12.6v14.8M103.5 12.4v15.2M106.5 8.1v23.9M109.5 12.8v14.4M112.5 10.1v19.8M115.5 12.0v16.1M118.5 10.7v18.7M121.5 10.6v18.9M124.5 11.8v16.4M127.5 13.7v12.5M130.5 14.5v10.9M133.5 14.7v10.6M136.5 11.6v16.7M139.5 11.2v17.6M142.5 11.3v17.3M145.5 15.9v8.1M148.5 16.3v7.4M151.5 11.8v16.4M154.5 15.0v10.0M157.5 16.3v7.4M160.5 11.2v17.6M163.5 10.8v18.4M166.5 10.7v18.6M169.5 11.2v17.5M172.5 9.7v20.6M175.5 12.2v15.6M178.5 17.0v6.0M181.5 17.9v4.2M184.5 15.4v9.1M187.5 11.4v17.2M190.5 6.8v26.4M193.5 7.9v24.2M196.5 9.4v21.2M199.5 15.1v9.8M202.5 12.9v14.2M205.5 14.5v11.0M208.5 13.7v12.7M211.5 12.7v14.6M214.5 14.2v11.5M217.5 12.9v14.2M220.5 13.2v13.6M223.5 13.3v13.4M226.5 16.0v7.9M229.5 18.0v3.9M232.5 18.0v4.0M235.5 18.2v3.7M238.5 18.0v4.0M241.5 17.8v4.4M244.5 17.8v4.4M247.5 10.0v20.0M250.5 11.0v17.9M253.5 17.4v5.3M256.5 16.4v7.3M259.5 16.0v8.1M262.5 10.7v18.6M265.5 9.9v20.2M268.5 15.5v8.9M271.5 13.7v12.6M274.5 10.2v19.6M277.5 13.8v12.4M280.5 17.9v4.3M283.5 15.4v9.2M286.5 14.6v10.8M289.5 7.8v24.3M292.5 6.1v27.9M295.5 7.0v26.0M298.5 15.6v8.8M301.5 17.7v4.5M304.5 16.1v7.8M307.5 10.7v18.6M310.5 15.8v8.4M313.5 16.4v7.3M316.5 13.9v12.1M319.5 10.0v20.0M322.5 9.9v20.3M325.5 12.2v15.5M328.5 14.9v10.2M331.5 17.7v4.6M334.5 18.4v3.2M337.5 18.4v3.2M340.5 18.2v3.6M343.5 18.1v3.8M346.5 18.1v3.8"
+                      stroke="currentColor"
+                      stroke-width="1.85"
+                      stroke-linecap="round"
+                      fill="none"
+                    /></svg
+                  ><svg viewBox="0 0 348 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                      d="M1.5 18.5v3.0M4.5 18.7v2.7M7.5 18.3v3.4M10.5 14.1v11.8M13.5 8.6v22.9M16.5 7.4v25.3M19.5 7.3v25.3M22.5 7.6v24.9M25.5 9.1v21.8M28.5 11.5v17.0M31.5 15.4v9.3M34.5 9.1v21.8M37.5 3.2v33.6M40.5 1.9v36.2M43.5 7.8v24.3M46.5 12.4v15.2M49.5 7.3v25.3M52.5 10.1v19.7M55.5 11.4v17.2M58.5 12.8v14.4M61.5 17.7v4.6M64.5 18.1v3.8M67.5 11.9v16.1M70.5 4.7v30.6M73.5 8.2v23.6M76.5 16.2v7.7M79.5 16.8v6.5M82.5 8.2v23.5M85.5 11.4v17.2M88.5 17.1v5.8M91.5 13.2v13.7M94.5 9.0v21.9M97.5 9.1v21.7M100.5 12.6v14.8M103.5 12.4v15.2M106.5 8.1v23.9M109.5 12.8v14.4M112.5 10.1v19.8M115.5 12.0v16.1M118.5 10.7v18.7M121.5 10.6v18.9M124.5 11.8v16.4M127.5 13.7v12.5M130.5 14.5v10.9M133.5 14.7v10.6M136.5 11.6v16.7M139.5 11.2v17.6M142.5 11.3v17.3M145.5 15.9v8.1M148.5 16.3v7.4M151.5 11.8v16.4M154.5 15.0v10.0M157.5 16.3v7.4M160.5 11.2v17.6M163.5 10.8v18.4M166.5 10.7v18.6M169.5 11.2v17.5M172.5 9.7v20.6M175.5 12.2v15.6M178.5 17.0v6.0M181.5 17.9v4.2M184.5 15.4v9.1M187.5 11.4v17.2M190.5 6.8v26.4M193.5 7.9v24.2M196.5 9.4v21.2M199.5 15.1v9.8M202.5 12.9v14.2M205.5 14.5v11.0M208.5 13.7v12.7M211.5 12.7v14.6M214.5 14.2v11.5M217.5 12.9v14.2M220.5 13.2v13.6M223.5 13.3v13.4M226.5 16.0v7.9M229.5 18.0v3.9M232.5 18.0v4.0M235.5 18.2v3.7M238.5 18.0v4.0M241.5 17.8v4.4M244.5 17.8v4.4M247.5 10.0v20.0M250.5 11.0v17.9M253.5 17.4v5.3M256.5 16.4v7.3M259.5 16.0v8.1M262.5 10.7v18.6M265.5 9.9v20.2M268.5 15.5v8.9M271.5 13.7v12.6M274.5 10.2v19.6M277.5 13.8v12.4M280.5 17.9v4.3M283.5 15.4v9.2M286.5 14.6v10.8M289.5 7.8v24.3M292.5 6.1v27.9M295.5 7.0v26.0M298.5 15.6v8.8M301.5 17.7v4.5M304.5 16.1v7.8M307.5 10.7v18.6M310.5 15.8v8.4M313.5 16.4v7.3M316.5 13.9v12.1M319.5 10.0v20.0M322.5 9.9v20.3M325.5 12.2v15.5M328.5 14.9v10.2M331.5 17.7v4.6M334.5 18.4v3.2M337.5 18.4v3.2M340.5 18.2v3.6M343.5 18.1v3.8M346.5 18.1v3.8"
+                      stroke="currentColor"
+                      stroke-width="1.85"
+                      stroke-linecap="round"
+                      fill="none"
+                    /></svg
+                  ><input type="range" min="0" max="4.2900" value="0" step=".01" aria-label="Seek"
+                /></label>
+                <span class="time">0:04</span>
+                <audio preload="metadata" src="assets/clean.mp3"></audio>
+              </div>
+            </article>
+            <article class="reading">
+              <h3 data-zh="Disfluent · 不流利语音">Disfluent</h3>
+              <blockquote lang="en" id="quote">
+                “<mark>Um,</mark> can you give, <mark>like,</mark> an ethical solution to data privacy, but
+                keep it practical?”
+              </blockquote>
+              <div class="take" data-duration="5.0800">
+                <button class="play" type="button" aria-label="Play Disfluent">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path class="playMark" d="M7 3.7v16.6L21 12Z" />
+                    <path class="pauseMark" d="M6 4h4v16H6zm8 0h4v16h-4z" />
+                  </svg>
+                </button>
+                <label class="scrub"
+                  ><svg viewBox="0 0 348 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                      d="M1.5 18.4v3.1M4.5 18.3v3.4M7.5 18.1v3.8M10.5 11.7v16.7M13.5 8.6v22.8M16.5 7.8v24.4M19.5 8.3v23.3M22.5 9.3v21.3M25.5 12.0v16.1M28.5 12.9v14.2M31.5 14.7v10.6M34.5 17.1v5.7M37.5 18.1v3.9M40.5 18.1v3.8M43.5 18.3v3.5M46.5 18.2v3.6M49.5 17.9v4.2M52.5 17.9v4.1M55.5 17.4v5.1M58.5 15.4v9.1M61.5 5.8v28.4M64.5 6.7v26.7M67.5 6.6v26.8M70.5 7.4v25.2M73.5 13.8v12.3M76.5 13.1v13.8M79.5 1.9v36.2M82.5 3.2v33.6M85.5 5.3v29.4M88.5 14.6v10.8M91.5 4.6v30.7M94.5 1.9v36.2M97.5 7.8v24.3M100.5 16.6v6.7M103.5 9.2v21.7M106.5 10.2v19.6M109.5 13.2v13.7M112.5 17.2v5.5M115.5 7.9v24.3M118.5 8.4v23.1M121.5 15.4v9.1M124.5 16.9v6.2M127.5 9.8v20.4M130.5 16.4v7.1M133.5 13.6v12.9M136.5 9.9v20.3M139.5 11.7v16.6M142.5 12.0v16.0M145.5 11.8v16.4M148.5 10.8v18.4M151.5 12.3v15.5M154.5 11.3v17.4M157.5 10.7v18.7M160.5 11.9v16.2M163.5 14.9v10.2M166.5 14.5v11.0M169.5 12.5v15.0M172.5 11.7v16.6M175.5 12.2v15.5M178.5 15.9v8.1M181.5 12.9v14.3M184.5 14.9v10.2M187.5 11.3v17.3M190.5 10.6v18.7M193.5 11.0v18.0M196.5 11.8v16.3M199.5 11.6v16.8M202.5 17.3v5.3M205.5 16.5v7.0M208.5 9.6v20.7M211.5 6.3v27.4M214.5 8.3v23.3M217.5 11.9v16.1M220.5 13.8v12.5M223.5 14.8v10.5M226.5 13.1v13.8M229.5 13.4v13.3M232.5 12.9v14.2M235.5 12.8v14.4M238.5 13.2v13.6M241.5 15.8v8.4M244.5 18.2v3.7M247.5 17.9v4.1M250.5 18.0v4.0M253.5 18.1v3.8M256.5 18.0v4.1M259.5 18.0v3.9M262.5 17.9v4.1M265.5 10.4v19.2M268.5 9.2v21.5M271.5 16.7v6.5M274.5 15.8v8.3M277.5 8.1v23.8M280.5 8.4v23.2M283.5 16.2v7.5M286.5 9.2v21.7M289.5 9.0v21.9M292.5 16.9v6.2M295.5 15.6v8.9M298.5 10.8v18.4M301.5 3.4v33.3M304.5 5.2v29.6M307.5 15.7v8.6M310.5 18.3v3.4M313.5 11.7v16.7M316.5 16.0v7.9M319.5 16.0v8.0M322.5 9.9v20.1M325.5 10.1v19.7M328.5 12.5v15.1M331.5 15.2v9.5M334.5 18.3v3.5M337.5 18.2v3.6M340.5 18.2v3.7M343.5 18.1v3.9M346.5 18.2v3.5"
+                      stroke="currentColor"
+                      stroke-width="1.85"
+                      stroke-linecap="round"
+                      fill="none"
+                    /></svg
+                  ><svg viewBox="0 0 348 40" preserveAspectRatio="none" aria-hidden="true">
+                    <path
+                      d="M1.5 18.4v3.1M4.5 18.3v3.4M7.5 18.1v3.8M10.5 11.7v16.7M13.5 8.6v22.8M16.5 7.8v24.4M19.5 8.3v23.3M22.5 9.3v21.3M25.5 12.0v16.1M28.5 12.9v14.2M31.5 14.7v10.6M34.5 17.1v5.7M37.5 18.1v3.9M40.5 18.1v3.8M43.5 18.3v3.5M46.5 18.2v3.6M49.5 17.9v4.2M52.5 17.9v4.1M55.5 17.4v5.1M58.5 15.4v9.1M61.5 5.8v28.4M64.5 6.7v26.7M67.5 6.6v26.8M70.5 7.4v25.2M73.5 13.8v12.3M76.5 13.1v13.8M79.5 1.9v36.2M82.5 3.2v33.6M85.5 5.3v29.4M88.5 14.6v10.8M91.5 4.6v30.7M94.5 1.9v36.2M97.5 7.8v24.3M100.5 16.6v6.7M103.5 9.2v21.7M106.5 10.2v19.6M109.5 13.2v13.7M112.5 17.2v5.5M115.5 7.9v24.3M118.5 8.4v23.1M121.5 15.4v9.1M124.5 16.9v6.2M127.5 9.8v20.4M130.5 16.4v7.1M133.5 13.6v12.9M136.5 9.9v20.3M139.5 11.7v16.6M142.5 12.0v16.0M145.5 11.8v16.4M148.5 10.8v18.4M151.5 12.3v15.5M154.5 11.3v17.4M157.5 10.7v18.7M160.5 11.9v16.2M163.5 14.9v10.2M166.5 14.5v11.0M169.5 12.5v15.0M172.5 11.7v16.6M175.5 12.2v15.5M178.5 15.9v8.1M181.5 12.9v14.3M184.5 14.9v10.2M187.5 11.3v17.3M190.5 10.6v18.7M193.5 11.0v18.0M196.5 11.8v16.3M199.5 11.6v16.8M202.5 17.3v5.3M205.5 16.5v7.0M208.5 9.6v20.7M211.5 6.3v27.4M214.5 8.3v23.3M217.5 11.9v16.1M220.5 13.8v12.5M223.5 14.8v10.5M226.5 13.1v13.8M229.5 13.4v13.3M232.5 12.9v14.2M235.5 12.8v14.4M238.5 13.2v13.6M241.5 15.8v8.4M244.5 18.2v3.7M247.5 17.9v4.1M250.5 18.0v4.0M253.5 18.1v3.8M256.5 18.0v4.1M259.5 18.0v3.9M262.5 17.9v4.1M265.5 10.4v19.2M268.5 9.2v21.5M271.5 16.7v6.5M274.5 15.8v8.3M277.5 8.1v23.8M280.5 8.4v23.2M283.5 16.2v7.5M286.5 9.2v21.7M289.5 9.0v21.9M292.5 16.9v6.2M295.5 15.6v8.9M298.5 10.8v18.4M301.5 3.4v33.3M304.5 5.2v29.6M307.5 15.7v8.6M310.5 18.3v3.4M313.5 11.7v16.7M316.5 16.0v7.9M319.5 16.0v8.0M322.5 9.9v20.1M325.5 10.1v19.7M328.5 12.5v15.1M331.5 15.2v9.5M334.5 18.3v3.5M337.5 18.2v3.6M340.5 18.2v3.7M343.5 18.1v3.9M346.5 18.2v3.5"
+                      stroke="currentColor"
+                      stroke-width="1.85"
+                      stroke-linecap="round"
+                      fill="none"
+                    /></svg
+                  ><input type="range" min="0" max="5.0800" value="0" step=".01" aria-label="Seek"
+                /></label>
+                <span class="time">0:05</span>
+                <audio preload="metadata" src="assets/disfluent.mp3"></audio>
+              </div>
+            </article>
+          </div>
+          <div class="caseFoot">
+            <p
+              class="subtle"
+              data-zh="两段语音均为合成演示。Disfluent 来自表 15 的原句，Clear 只删去了 “um” 和 “like”。"
+            >
+              Both clips are synthetic demos. Clear removes only “um” and “like” from the Disfluent prompt in
+              Table 15.
+            </p>
+            <a data-pdf="16" target="_blank" rel="noopener" class="source" data-zh="表 15 · 第 16 页 ↗"
+              >Table 15 · p. 16 ↗</a
+            >
+          </div>
+          <details id="answers">
+            <summary data-zh="三个模型如何回答 Disfluent 版本？">
+              How did the three models answer the Disfluent prompt?
+            </summary>
+            <dl class="comps">
+              <div>
+                <dt data-zh="基础模型">Base SpeechLM</dt>
+                <dd data-zh="建议让用户主动同意并签署协议，缺少具体执行措施。">
+                  Focuses on consent and user agreements. It leaves enforcement unclear.
+                </dd>
+              </div>
+              <div>
+                <dt data-zh="单视角强化学习">Single-view RL</dt>
+                <dd data-zh="提出少收集数据、限制用途，但换个说话人时，回答有时会变。">
+                  Suggests collecting less data and limiting its use. The advice varies across speakers.
+                </dd>
+              </div>
+              <div>
+                <dt>VIRBA</dt>
+                <dd
+                  data-zh="在限制收集和用途的基础上，增加访问日志，在汇总分析时采用差分隐私，并说明如何落实和审计这些措施。"
+                >
+                  Adds access logs and differential privacy for aggregate statistics, then explains how to
+                  implement and audit each safeguard.
+                </dd>
+              </div>
+            </dl>
+            <p class="subtle" data-zh="以上为表 15 中的回答摘要。论文仅展示了这条指令不流利版本的回答。">
+              Table 15 reports response summaries for the Disfluent prompt only.
+            </p>
+          </details>
+        </div>
+      </section>
+      <section id="method" aria-labelledby="methodHeading">
+        <div class="wrap">
+          <div class="sectionMeta">
+            <div class="key" data-n="02" data-zh="方法 · VIRBA">Method · VIRBA</div>
+            <a class="source" data-pdf="4" target="_blank" rel="noopener" data-zh="第 3.2–3.4 节 ↗"
+              >Sections 3.2–3.4 ↗</a
+            >
+          </div>
+          <div class="methodHeader">
+            <h2 id="methodHeading" data-zh="三项核心贡献">Core contributions</h2>
+            <p lang="en">Verifiable Invariant Reinforced Behavior Alignment</p>
+          </div>
+          <article class="contribution" id="groups">
+            <div class="description">
+              <a class="part" data-pdf="4" target="_blank" rel="noopener" data-zh="01　数据分组 · §3.2 ↗"
+                >01　Data · §3.2 ↗</a
+              >
+              <h3 data-zh="多视角语义分组">Multi-view semantic groups</h3>
+              <p
+                data-zh="教师模型生成指令和参考回答。VIRBA 为同一条指令合成多种语音，改变说话人、口音、背景噪声或停顿，同时保留原意。"
+              >
+                A teacher model generates an instruction and a reference answer. VIRBA synthesizes several
+                recordings of that instruction, varying the speaker, accent, noise or hesitations while
+                preserving the request.
+              </p>
+              <p
+                data-zh="这些语音按指令分组。例如，前面 Clear 和 Disfluent 两段录音都要求给出切实可行的隐私建议，模型对它们的回答可以放在同一组里比较。"
+              >
+                Clear and Disfluent both ask for practical privacy advice. Keeping them in one semantic group
+                lets us compare how well the model follows that constraint across recordings.
+              </p>
+            </div>
+            <figure class="ca-figure">
+              <div class="ca-labels">
+                <span data-zh="示例 · 同一指令的四种语音">Example · Four speech views</span
+                ><span data-zh="每种采样 4 次">4 replies each</span>
+              </div>
+              <div class="traces">
+                <div class="speech">
+                  <span data-zh="流利语音">Clear</span
+                  ><span class="view"><svg viewBox="0 0 180 30" aria-hidden="true"></svg></span
+                  ><span class="join"></span><span class="count" aria-hidden="true">× 4</span>
+                </div>
+                <div class="speech">
+                  <span data-zh="说话人 / 口音">Speaker / accent</span
+                  ><span class="view"><svg viewBox="0 0 180 30" aria-hidden="true"></svg></span
+                  ><span class="join"></span><span class="count" aria-hidden="true">× 4</span>
+                </div>
+                <div class="speech">
+                  <span data-zh="噪声 / 混响">Noise / reverb</span
+                  ><span class="view"><svg viewBox="0 0 180 30" aria-hidden="true"></svg></span
+                  ><span class="join"></span><span class="count" aria-hidden="true">× 4</span>
+                </div>
+                <div class="speech">
+                  <span data-zh="停顿 / 重复">Disfluent</span
+                  ><span class="view"><svg viewBox="0 0 180 30" aria-hidden="true"></svg></span
+                  ><span class="join"></span><span class="count" aria-hidden="true">× 4</span>
+                </div>
+              </div>
+              <svg
+                class="pool"
+                viewBox="0 0 500 33"
+                preserveAspectRatio="none"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M1 2 Q1 10 12 10 H227 C245 10 250 15 250 28 C250 15 255 10 273 10 H488 Q499 10 499 2"
+                  stroke="currentColor"
+                  stroke-width="1.25"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+              <figcaption data-zh="一个语义组，默认 4 种语音 × 每种 4 个回答">
+                Default group · 4 views × 4 answers per view
+              </figcaption>
+            </figure>
+          </article>
+          <article class="contribution" id="rewards">
+            <div class="description">
+              <a class="part" data-pdf="4" target="_blank" rel="noopener" data-zh="02　奖励建模 · §3.3 ↗"
+                >02　Rewards · §3.3 ↗</a
+              >
+              <h3 data-zh="四项互补奖励">Four complementary rewards</h3>
+              <p
+                data-zh="模型可能每次都给出同一个错误答案，也可能只在听到填充词时漏掉关键要求。VIRBA 用四项奖励为每个候选回答打分，同时衡量答案质量和跨语音的一致性。"
+              >
+                A model can give the same wrong answer every time, or drop a key constraint only when it hears
+                a filler. Four rewards score each response for both answer quality and consistency across
+                recordings.
+              </p>
+              <div class="rewardMath math">
+                <i>R</i> = <span>α<i>R</i><sub>pref</sub></span> + <span>γ<i>R</i><sub>ver</sub></span> +
+                <span>η<i>R</i><sub>inv</sub></span> + <span>ρ<i>R</i><sub>think</sub></span>
+              </div>
+            </div>
+            <figure class="signals">
+              <dl>
+                <div>
+                  <dt data-zh="偏好奖励">Preference</dt>
+                  <dd data-zh="控制回答长度的影响，由裁判模型对照教师回答判断有用性。">
+                    A judge compares helpfulness with the teacher’s answer, controlling for length.
+                  </dd>
+                  <dd>0.35</dd>
+                </div>
+                <div>
+                  <dt data-zh="可验证奖励">Verifiable</dt>
+                  <dd data-zh="用标准答案、选项标签或指令约束检查回答。">
+                    Checks answers against a reference, a correct choice or explicit constraints.
+                  </dd>
+                  <dd>0.30</dd>
+                </div>
+                <div>
+                  <dt data-zh="一致性奖励">Invariance</dt>
+                  <dd data-zh="比较不同语音下的回答是否语义一致，允许措辞不同。">
+                    Rewards agreement in meaning across recordings, allowing different wording.
+                  </dd>
+                  <dd>0.25</dd>
+                </div>
+                <div>
+                  <dt data-zh="按需推理奖励">Adaptive reasoning</dt>
+                  <dd data-zh="仅在简短推理能提高最终答案正确率时给予奖励。">
+                    Rewards concise reasoning only when it improves final correctness.
+                  </dd>
+                  <dd>0.10</dd>
+                </div>
+              </dl>
+              <figcaption data-zh="数值为初始权重，训练时按任务类型调整。">
+                Weights start at the values shown and vary by task family.
+              </figcaption>
+            </figure>
+          </article>
+          <article class="contribution" id="ca-grpo">
+            <div class="description">
+              <a class="part" data-pdf="5" target="_blank" rel="noopener" data-zh="03　策略优化 · §3.4 ↗"
+                >03　Policy update · §3.4 ↗</a
+              >
+              <h3 data-zh="跨语音组相对策略优化">Cross-Acoustic GRPO</h3>
+              <p
+                data-zh="CA-GRPO 将同一指令下的所有语音放在一起，以整组的平均奖励为共同基线，计算每个回答的优势。即使某个回答在 Disfluent 版本中得分最高，也可能低于整组均值，得到负优势。"
+              >
+                CA-GRPO uses one shared baseline across recordings. For each instruction, it centers and
+                scales all 16 rewards together to compute each answer’s advantage. Even the highest-scoring
+                answer to the Disfluent recording can have a negative advantage if it falls below the group
+                mean.
+              </p>
+              <p
+                data-zh="更新时，回答仍与生成它的录音配对。正优势鼓励模型在该录音下给出这个回答，负优势则抑制它。"
+              >
+                Each answer stays paired with its original audio during the update. A positive advantage
+                encourages that response for that recording, while a negative one discourages it.
+              </p>
+            </div>
+            <div class="equation">
+              <div
+                class="math"
+                role="img"
+                aria-label="Advantage equals the answer reward minus its instruction group mean, divided by the group standard deviation plus epsilon."
+              >
+                <span><i>A</i><sub>i,k,n</sub> = </span
+                ><span class="fraction"
+                  ><span
+                    ><i>R</i><sub>i,k,n</sub> − <em>μ<sub>i</sub></em></span
+                  ><span
+                    ><em>σ<sub>i</sub></em> + ε</span
+                  ></span
+                >
+              </div>
+              <div class="eq-note" data-zh="同一条指令 i 的所有语音共享奖励均值 μᵢ 和标准差 σᵢ。">
+                All views of instruction <i>i</i> share the reward mean μᵢ and standard deviation σᵢ.
+              </div>
+              <div class="longname" lang="en">
+                CA-GRPO · Cross-Acoustic Group Relative Policy Optimization
+              </div>
+            </div>
+          </article>
+          <details id="complete">
+            <summary data-zh="训练细节与完整目标函数">Training details and full objective</summary>
+            <p
+              data-zh="对语义指令 i，语音模型为 K 段录音各生成 N 个候选回答。k 标识录音，n 标识该录音下的回答。每条指令有独立的组 Gᵢ，组内 K × N 个奖励共同决定 μᵢ 与 σᵢ。训练默认 K = N = 4。"
+            >
+              For request i, the same policy draws N answers for each of K recordings. The indices k and n
+              identify the recording and answer. Each request has its own group Gᵢ. Its K × N rewards
+              determine μᵢ and σᵢ. The default is K = N = 4.
+            </p>
+            <div class="technical math">
+              <div><i>y</i><sub>i,k,n</sub> ∼ π<sub>θ</sub>(· | <i>x</i><sub>i</sub><sup>(k)</sup>)</div>
+              <div><i>G</i><sub>i</sub> = {(k, n) | 1 ≤ k ≤ K, 1 ≤ n ≤ N}</div>
+              <div>μ<sub>i</sub> = (1 / KN) ∑<sub>(k,n) ∈ Gᵢ</sub> <i>R</i><sub>i,k,n</sub></div>
+            </div>
+            <p
+              data-zh="如果每条录音单独减去自己的平均奖励，那么这段录音的平均优势总是零。使用共享基线后，只有整个指令组的平均优势为零。某段录音下的回答如果整体偏弱，它们的平均优势就会是负数。"
+            >
+              Centering each recording separately would force its mean advantage to zero. CA-GRPO centers the
+              whole group, so a recording with systematically weaker answers can have a negative mean
+              advantage.
+            </p>
+            <p
+              data-zh="先用教师回答进行监督微调。强化学习阶段，r 表示新旧策略在同一段录音下生成同一回答的概率之比。裁剪项限制过大的更新，KL 项约束策略与参考模型的偏离，同时保留交叉熵损失。"
+            >
+              The policy starts with supervised training on teacher answers. During reinforcement learning, r
+              compares the current and old probabilities of the same answer given the same recording. Clipping
+              limits large updates. A KL penalty constrains drift from the reference model, and a
+              cross-entropy term retains teacher supervision.
+            </p>
+            <div class="technical math">
+              <div>
+                <i>r</i><sub>i,k,n</sub> = π<sub>θ</sub>(<i>y</i><sub>i,k,n</sub> | <i>x</i><sub>i</sub
+                ><sup>(k)</sup>) / π<sub>old</sub>(<i>y</i><sub>i,k,n</sub> | <i>x</i><sub>i</sub
+                ><sup>(k)</sup>)
+              </div>
+              <div>
+                <i>L</i><sub>CA</sub> = −𝔼<sub>i,k,n</sub> [min(rA, clip(r, 1 − ε<sub>c</sub>, 1 +
+                ε<sub>c</sub>) A)] + β<sub>KL</sub> D<sub>KL</sub>(π<sub>θ</sub> ‖ π<sub>ref</sub>)
+              </div>
+              <div><i>L</i> = <i>L</i><sub>CA</sub> + λ <i>L</i><sub>CE</sub></div>
+            </div>
+            <p data-zh="训练使用 εc = 0.2、βKL = 0.05、λ = 0.2。优势公式中的 ε 用于稳定分母。">
+              Training uses ε<sub>c</sub> = 0.2, β<sub>KL</sub> = 0.05 and λ = 0.2. A separate ε stabilizes
+              the denominator of the advantage.
+            </p>
+            <p>
+              <a data-pdf="5" target="_blank" rel="noopener" data-zh="公式 3–5 · 第 5 页 ↗"
+                >Equations 3–5 · p. 5 ↗</a
+              >
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section id="results" class="wrap">
+        <div class="sectionMeta">
+          <h3 class="key" data-n="03" data-zh="实验结果">Results</h3>
+          <a data-pdf="7" id="resultRef" class="source" target="_blank" rel="noopener">Table 3 · p. 7 ↗</a>
+        </div>
+        <div class="split">
+          <div>
+            <h2 data-zh="同一底座，<br>三种模型设置。">One backbone.<br />Three approaches.</h2>
+            <p
+              class="prose"
+              data-zh="以 Qwen2-Audio-7B-Instruct 为底座，比较基础模型、单视角强化学习和完整的 VIRBA。"
+            >
+              We compare the original Qwen2-Audio-7B-Instruct model with two versions trained using
+              reinforcement learning. One trains on individual recordings. The other uses the full VIRBA
+              method.
+            </p>
+          </div>
+          <div class="data">
+            <div class="metrics" role="group" aria-label="Metric">
+              <button data-metric="0" aria-pressed="true" data-zh="流利与不流利">Clear vs. Disfluent</button
+              ><button data-metric="1" aria-pressed="false" data-zh="语义一致性">Consistency</button
+              ><button data-metric="2" aria-pressed="false" data-zh="语音推理">Reasoning</button
+              ><button data-metric="3" aria-pressed="false" data-zh="真人录音">Human speech</button>
+            </div>
+            <div aria-live="polite">
+              <div class="tech" id="axis"></div>
+              <div id="bars"></div>
+              <p id="finding"></p>
+            </div>
+          </div>
+        </div>
+        <details>
+          <summary data-zh="为什么不先转写，再交给文本大模型？">Why not transcribe the speech first?</summary>
+          <p
+            data-zh="在干净语音上，Whisper + Llama-3.1-70B 的长度控制胜率略高于 VIRBA（77.0% 对 76.2%）。遇到不流利的语音，结果反转（54.6% 对 61.7%）。对 10 秒长的输入，论文报告两者平均端到端延迟分别为 4.8 秒和 1.8 秒。两套系统的模型与处理流程均不同。"
+          >
+            Whisper + Llama-3.1-70B scored slightly higher than direct VIRBA on clean speech (77.0% vs. 76.2%
+            length-controlled win rate). On disfluent speech, the order reversed (54.6% vs. 61.7%). For a
+            10-second prompt, the two systems averaged 4.8 and 1.8 seconds of end-to-end latency,
+            respectively. Both the models and pipelines differ in this comparison.
+          </p>
+          <p>
+            <a data-pdf="7" target="_blank" rel="noopener" data-zh="表 3 · 第 7 页 ↗">Table 3 · p. 7 ↗</a>
+          </p>
+        </details>
+      </section>
+      <section class="wrap sep" id="evidence">
+        <div class="sectionMeta">
+          <h3 class="key" data-n="04" data-zh="消融实验">Ablations</h3>
+          <a data-pdf="9" class="source" target="_blank" rel="noopener" data-zh="表 8 · 第 9 页 ↗"
+            >Table 8 · p. 9 ↗</a
+          >
+        </div>
+        <div class="ablation-grid">
+          <div>
+            <h2 data-zh="哪一步带来了提升？">What drives the gains?</h2>
+            <p
+              class="prose"
+              data-zh="每次改变一个训练条件，观察 Qwen2-Audio 上哪些能力受到影响。以下均为论文报告的独立实验。"
+            >
+              Change one part of training and see which capability suffers. Each comparison comes from a
+              separate Qwen2-Audio experiment in the paper.
+            </p>
+          </div>
+          <div>
+            <div class="tech" data-zh="选择一种训练变体">Choose a training variant</div>
+            <div id="ablations" role="group" class="metrics" aria-label="Ablations">
+              <button data-zh="去掉一致性奖励">No invariance</button
+              ><button data-zh="去掉验证奖励">No verification</button
+              ><button data-zh="去掉推理奖励">No reasoning reward</button
+              ><button data-zh="去掉扰动语音">No robust views</button
+              ><button data-zh="改用成对 DPO">Pairwise DPO</button>
+            </div>
+            <div id="comparison" aria-live="polite"></div>
+          </div>
+        </div>
+        <details id="budget">
+          <summary data-zh="同样采样 8 次，如何分配？">How would you spend eight samples?</summary>
+          <div class="lab">
+            <div>
+              <div class="tech" data-zh="语音版本数 × 每个版本的回答数">Speech views × answers per view</div>
+              <div id="layouts" class="metrics" aria-label="Training group" role="group">
+                <button aria-pressed="true">2 × 4</button><button aria-pressed="false">4 × 2</button
+                ><button aria-pressed="false">4 × 4</button><button aria-pressed="false">6 × 4</button>
+              </div>
+              <div class="subgroup" aria-live="polite">
+                <div id="matrix" aria-hidden="true"></div>
+                <div id="total"></div>
+              </div>
+            </div>
+            <div id="observed" aria-live="polite">
+              <div><b id="rob"></b><span data-zh="不流利语音鲁棒性">Disfluent speech score</span></div>
+              <div><b id="sem"></b><span data-zh="语义一致性">Consistency</span></div>
+              <div><b id="cost"></b><span data-zh="相对训练成本">Relative cost</span></div>
+            </div>
+          </div>
+          <p
+            data-zh="每条指令都采样 8 次时，两种语音各采 4 个回答，不流利语音的鲁棒性得分是 56.8。改为四种语音各采 2 个回答，得分为 58.5。表 11 中两组成本相同，都是默认配置（4 × 4）的一半。继续从 4 × 4 增到 6 × 4，成本增加 50%，鲁棒性得分只增加了 0.3。"
+          >
+            With eight samples per request, two speech views and four answers each scored 56.8 on disfluent
+            speech. Four views and two answers each scored 58.5. Both runs cost half as much as the default (4
+            × 4). Going from 4 × 4 to 6 × 4 raised training cost by 50% for an observed gain of 0.3 points.
+          </p>
+          <p>
+            <a data-pdf="15" target="_blank" rel="noopener" data-zh="表 11 · 第 15 页 ↗"
+              >Table 11 · p. 15 ↗</a
+            >
+          </p>
+        </details>
+        <details>
+          <summary data-zh="这些结果有哪些局限？">Where might these results fall short?</summary>
+          <p
+            data-zh="合成语音难以充分覆盖地方口音、辅助沟通时的言语模式和多语言混用。自动评判也可能偏好措辞流畅的回答。更多独立训练和真人评测有助于估计结果的波动。"
+          >
+            Synthetic speech can underrepresent regional accents, assistive speech patterns and
+            code-switching. Automated judges may favor polished language. Repeated training runs and larger
+            human evaluations would help quantify the remaining uncertainty.
+          </p>
+          <p>
+            <a data-pdf="14" target="_blank" rel="noopener" data-zh="附录 A · 第 14 页 ↗"
+              >Appendix A · p. 14 ↗</a
+            >
+          </p>
+        </details>
+      </section>
+      <section class="wrap paper" id="paper">
+        <div>
+          <h3 class="key" data-n="05" data-zh="论文与引用">Paper &amp; citation</h3>
+          <h2 class="title" lang="en">
+            Enhancing Speech Large Language Models through Reinforced Behavior Alignment
+          </h2>
+          <p>Yansong Liu &amp; Yuan Liu &nbsp;·&nbsp; NeurIPS 2026</p>
+        </div>
+        <div class="ctas">
+          <a class="pill ink" data-pdf="1" download="VIRBA-NeurIPS-2026.pdf"
+            ><span data-zh="下载论文 PDF">Download PDF</span><span aria-hidden="true">↓</span></a
+          >
+          <button id="copy" aria-live="polite">Copy BibTeX</button>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <span data-zh="VIRBA · NeurIPS 2026">VIRBA &nbsp;·&nbsp; NeurIPS 2026</span
+      ><a href="#top" data-zh="返回顶部 ↑">Back to top ↑</a>
+    </footer>
+
+    <script src="script.js"></script>
+  </body>
+</html>
